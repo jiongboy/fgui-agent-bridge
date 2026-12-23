@@ -125,7 +125,7 @@ def verify_matrix_offline(fixture_xml: Path, package_dir: Path) -> list[Check]:
             id="fixture.xml.present",
             description="夹具组件 XML 存在",
             status="pass",
-            target={"path": str(fixture_xml.relative_to(REPO_ROOT))},
+            target={"path": fixture_xml.relative_to(REPO_ROOT).as_posix()},
             actual=f"{fixture_xml.stat().st_size} bytes",
         )
     )
@@ -225,7 +225,7 @@ def verify_xml_snapshot(fixture_xml: Path, snapshot_xml: Path) -> Check:
     check = Check(
         id="snapshot.xml.match",
         description="夹具 XML 与初始快照 initial-xml.xml 一致",
-        target={"path": str(fixture_xml.relative_to(REPO_ROOT))},
+        target={"path": fixture_xml.relative_to(REPO_ROOT).as_posix()},
     )
     if not snapshot_xml.is_file():
         check.status = "fail"
@@ -274,7 +274,7 @@ def verify_tree_snapshot(tree: dict[str, Any], snapshot_path: Path, fixture_xml:
     check = Check(
         id="snapshot.tree.match",
         description="编辑器对象树与初始快照 initial-tree.json 一致",
-        target={"path": str(snapshot_path.relative_to(REPO_ROOT))},
+        target={"path": snapshot_path.relative_to(REPO_ROOT).as_posix()},
     )
     if not snapshot_path.is_file():
         check.status = "fail"
@@ -300,7 +300,7 @@ def verify_resource_snapshot(resources: list[dict[str, Any]], snapshot_path: Pat
     check = Check(
         id="snapshot.resources.match",
         description="包资源与初始快照 initial-resources.json 一致",
-        target={"path": str(snapshot_path.relative_to(REPO_ROOT))},
+        target={"path": snapshot_path.relative_to(REPO_ROOT).as_posix()},
     )
     if not snapshot_path.is_file():
         check.status = "fail"
@@ -375,7 +375,7 @@ def capture(client: BridgeClient, fixture_dir: Path, package_name: str, componen
         file_value = entry.get("file")
         if file_value:
             try:
-                entry["file"] = str(Path(str(file_value)).resolve().relative_to(package_dir.resolve()))
+                entry["file"] = Path(str(file_value)).resolve().relative_to(package_dir.resolve()).as_posix()
             except ValueError:
                 entry["file"] = Path(str(file_value)).name
         sanitized.append(entry)
@@ -415,7 +415,7 @@ def capture(client: BridgeClient, fixture_dir: Path, package_name: str, componen
         {
             "mode": "capture",
             "fixture": {"package": package_name, "component": component_name, "url": document.get("url")},
-            "fixtureDir": str(fixture_dir.relative_to(REPO_ROOT)),
+            "fixtureDir": fixture_dir.relative_to(REPO_ROOT).as_posix(),
         },
     )
 
@@ -439,7 +439,7 @@ def verify(
         "fixture": {
             "package": package_name,
             "component": component_name,
-            "path": str(fixture_xml.relative_to(REPO_ROOT)) if fixture_xml.is_file() else None,
+            "path": fixture_xml.relative_to(REPO_ROOT).as_posix() if fixture_xml.is_file() else None,
         },
     }
 

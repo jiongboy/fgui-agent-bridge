@@ -11,7 +11,7 @@ const IOSearchOption = CS.System.IO.SearchOption;
 const App = FairyEditor.App;
 const previousRunInBackground = UnityEngine.Application.runInBackground;
 UnityEngine.Application.runInBackground = true;
-const BRIDGE_VERSION = "0.8.30";
+const BRIDGE_VERSION = "0.8.31";
 const PROTOCOL_VERSION = "1.0";
 const POLL_INTERVAL_FRAMES = 6;
 const POLL_MAX_INTERVAL_MS = 250;
@@ -6865,7 +6865,7 @@ function movePackageItem(params) {
     const beforeFile = item.file ? String(item.file) : null;
     if (params.expectedProject) {
         const open = openDocumentsForPackage(pkg);
-        if (normalizeOutputPath(String(App.project.basePath)) !== normalizeOutputPath(params.expectedProject)
+        if (projectPathKey(String(App.project.basePath)) !== projectPathKey(params.expectedProject)
             || beforePath !== params.expectedFolder || activeBranchName() || !open.supported
             || open.documents.some((doc) => doc.modified))
             verificationError("conflict", "工程、分支、目录或未保存状态已改变，停止归档", { stage: "precheck", itemId });
@@ -7449,6 +7449,15 @@ function validatePublishBranch(branch) {
             return;
     }
     throw new Error(`未找到分支：${branch}`);
+}
+// Editor project paths may use forward slashes while pathlib sends native
+// Windows paths. Keep the full UNC share and the case of directory names.
+function projectPathKey(path) {
+    const full = normalizeOutputPath(path);
+    if (!/^(?:[A-Za-z]:[\\/]|[\\/]{2})/.test(full))
+        return full;
+    return full.replace(/\\/g, "/").replace(/\/+$/, "")
+        .replace(/^[a-z]:/, drive => drive.toUpperCase());
 }
 function normalizeOutputPath(path) {
     if (!path)

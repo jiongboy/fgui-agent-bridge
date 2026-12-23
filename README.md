@@ -9,7 +9,7 @@ Build editable FairyGUI pages from a design, organize pages, components and imag
 
 FairyGUI Agent Bridge provides tools for component creation, UI layout, asset management, animations, and publishing. Any MCP stdio client can invoke these tools directly, or you can run the CLI standalone without an AI client.
 
-**Current Version: 0.8.30** · **86 MCP Tools** · **Primary Verified Environment: FairyGUI Editor 6.1.4 / macOS**
+**Current Version: 0.8.31** · **86 MCP Tools** · **Primary Verified Environment: FairyGUI Editor 6.1.4 / macOS**
 
 Check the selected project with `fgui_platform_capabilities`. Editor features work across engines. Design import and game verification use optional [local adapters](docs/adapters.md), disabled by default.
 

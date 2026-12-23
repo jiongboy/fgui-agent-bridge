@@ -823,6 +823,15 @@ function serialize() {
  }).join('')+'</displayList>'+serializeTransitions()+'</component>';
 }
 function test(name,run){tests.push({name,run});}
+test('Project guard normalizes Windows separators without conflating projects',()=>{
+ const key=ctx.projectPathKey;
+ assert.equal(key('d:\\Game UI\\界面\\'),key('D:/Game UI/界面'));
+ assert.equal(key('\\\\server\\share\\UI'),key('//server/share/UI/'));
+ assert.notEqual(key('D:/UI'),key('E:/UI'));
+ assert.notEqual(key('D:/UI'),key('D:/UI2'));
+ assert.notEqual(key('//server/share/UI'),key('//server/other/UI'));
+ assert.notEqual(key('/project/UI'),key('/project/ui'));
+});
 const replace=(id,extra={})=>ctx.replaceObjectResource({target:{id},resourceURL:'ui://fixture0blue',save:true,...extra});
 const text=(extra={})=>ctx.setTextStyle({target:{id:'text1'},style:{fontSize:40,color:'#00ffBA',lineGap:8},save:true,...extra});
 // vm 上下文里的对象原型与测试域不同，assert.deepEqual 会判「结构相同但不是同一个原型」。

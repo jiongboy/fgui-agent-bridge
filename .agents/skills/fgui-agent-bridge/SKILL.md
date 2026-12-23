@@ -40,6 +40,8 @@ description: 当通过 MCP、CLI 或源码使用和维护独立 FGUI Agent Bridg
 
 ### 1. 连接与定位
 
+Windows 上优先使用工程的绝对路径和编辑器 exe 路径。PowerShell 中给含空格的路径加引号，MCP JSON 推荐使用正斜杠。文件查找支持本机路径，包内的 `folder_path`、`module` 和 XML 的 `fileName` 统一使用正斜杠。Windows CI 验证服务端和模拟宿主，真实 Editor 需单独核验。
+
 先调用 `fgui_platform_capabilities` 确认引擎。编辑器预览与运行验收分开报告。运行与设计适配器默认关闭。仅在受信工作区的 fgui-workflows.local.json 绑定当前工程与引擎后调用。仅当 executed 与 passed 都为 true 时报告对应目标通过。
 
 1. 使用 `fgui_status` 查看当前会话是否已选择工程、编辑器是否在线、插件版本是否匹配以及心跳年龄；它不会唤醒编辑器。

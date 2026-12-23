@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "fix/**"]
   pull_request:
 
 permissions:
@@ -10,7 +10,13 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -20,11 +26,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 安装依赖并静态检查
-        run: |
-          uv sync --frozen
-          uv run python -m compileall -q src scripts
-          uv run python -m unittest discover -s tests -v
+      - name: 安装依赖
+        run: uv sync --frozen
+
+      - name: 编译 Python 模块
+        run: uv run --frozen python -m compileall -q src scripts
+
+      - name: 运行测试
+        run: uv run --frozen python -m unittest discover -s tests -v
 
       - name: 编译插件 TypeScript
         run: npx -y -p typescript@5.4.5 tsc -p plugin/tsconfig.json --pretty false

@@ -11,10 +11,12 @@ from .resource_folders import FolderPolicy
 
 
 def safe_child(root: Path, relative: str) -> Path:
+    # Only forward-slash relative names belong in a FairyGUI package.
     path = root / relative
     if (
         not relative
         or "\\" in relative
+        or ":" in relative
         or Path(relative).is_absolute()
         or ".." in Path(relative).parts
         or path.resolve() != path
@@ -36,7 +38,7 @@ class ResourceIndex:
         config = safe_child(self.root, "fgui-aliases.json")
         aliases = json.loads(config.read_text(encoding="utf-8-sig")) if config.exists() else {}
         for xml in sorted(self.root.glob("assets/*/package.xml")):
-            safe_child(self.root, str(xml.relative_to(self.root)))
+            safe_child(self.root, xml.relative_to(self.root).as_posix())
             package = xml.parent.name
             manifest = ET.parse(xml).getroot()
             pid = manifest.attrib["id"]
@@ -116,14 +118,15 @@ class ResourceIndex:
         return candidates[0] if candidates else None
 
     def locate(self, query: str, package: str | None = None, limit: int = 30):
-        needle = query.strip().casefold()
+        needle = query.strip().replace("\\", "/").casefold()
         if not needle or not 1 <= limit <= 100:
             raise ValueError("搜索词不能为空，limit 取 1 到 100")
         matches = []
         for item in self.items.values():
             if package and item["package"] != package:
                 continue
-            fields = [str(item[k] or "").casefold() for k in ("name", "alias", "file", "url", "id", "path")]
+            fields = [str(item[k] or "").casefold() for k in ("name", "alias", "file", "url", "id")]
+            fields.append(Path(item["path"]).as_posix().casefold())
             if any(needle in value for value in fields):
                 matches.append((needle not in fields, item))
         matches.sort(key=lambda pair: pair[0])

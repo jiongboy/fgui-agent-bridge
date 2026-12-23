@@ -22,10 +22,11 @@ def engine(ctx: ProjectContext) -> str:
 
 
 def local_file(root: Path, value: str) -> Path:
-    if not isinstance(value, str) or not value or "\\" in value or ":" in value:
+    if not isinstance(value, str) or not value or ":" in value:
         raise ValueError("工作流路径须为相对路径")
-    path = Path(value)
-    if path.is_absolute() or ".." in path.parts or (root / path).resolve() != root / path:
+    # Local adapter paths may be copied from Windows Explorer. Normalize before validation.
+    path = Path(value.replace("\\", "/"))
+    if path.anchor or ".." in path.parts or (root / path).resolve() != root / path:
         raise ValueError("工作流文件必须位于受信目录内，且不能包含符号链接")
     return root / path
 

@@ -4,7 +4,8 @@
 
 ## 版本与通道
 
-- Bridge 版本：`0.8.30`
+- Bridge 版本：`0.8.31`
+- Windows 路径支持中文和空格。查找时接受本机分隔符，写回包内引用时使用正斜杠。Windows 和 Linux CI 覆盖离线流程。
 - FairyGUI 插件 ID：`com.fgui.agent-bridge`
 - 代码真源：独立公开仓库；业务工程只安装插件与 Skill 快照
 - 队列协议：`1.0`

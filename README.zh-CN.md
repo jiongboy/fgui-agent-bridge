@@ -9,7 +9,7 @@
 
 Bridge 提供组件创建、界面布局、资源管理、动效编辑和发布工具。支持 MCP stdio 的客户端可以调用这些工具；无需 AI 客户端时，也可以直接使用命令行。
 
-**当前版本：0.8.30** · **86 个 MCP 工具** · **主要验证环境：FairyGUI Editor 6.1.4 / macOS**
+**当前版本：0.8.31** · **86 个 MCP 工具** · **主要验证环境：FairyGUI Editor 6.1.4 / macOS**
 
 用 `fgui_platform_capabilities` 检查当前工程。编辑器功能跨引擎通用。设计稿导入和游戏运行验证通过[本地适配器](docs/adapters.md)接入，默认关闭。
 

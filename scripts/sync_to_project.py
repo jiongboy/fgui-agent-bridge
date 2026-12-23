@@ -97,7 +97,7 @@ def pull_source_repository(repo_root: Path = REPOSITORY_ROOT) -> tuple[bool, str
 
 def _run_directory_picker(command: list[str]) -> Path | None:
     """运行系统目录选择器；空输出或取消选择时返回 None。"""
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, encoding="utf-8-sig", check=False)
     if result.returncode != 0:
         return None
     value = result.stdout.strip()
@@ -151,6 +151,7 @@ def choose_project_directory() -> Path | None:
         powershell = shutil.which("powershell") or shutil.which("pwsh")
         if powershell:
             script = (
+                "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); "
                 "Add-Type -AssemblyName System.Windows.Forms; "
                 "$dialog = New-Object System.Windows.Forms.FolderBrowserDialog; "
                 "$dialog.Description = '选择 FairyGUI 工程目录'; "
@@ -308,7 +309,7 @@ def perform_sync(
     if not apply:
         print("如需执行，请在确认目标后追加 --apply。")
     elif plugin_modified:
-        print("\n⚠️ 提示：FairyGUI Editor 插件已写入/更新，请在编辑器中重新打开工程以加载新版插件。")
+        print("\n提示：FairyGUI Editor 插件已写入/更新，请在编辑器中重新打开工程以加载新版插件。")
 
     return created, updated, unchanged, plugin_modified
 
