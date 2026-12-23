@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖并静态检查
+        run: |
+          uv sync --frozen
+          uv run python -m compileall -q src scripts
+          uv run python -m unittest discover -s tests -v
+
+      - name: 编译插件 TypeScript
+        run: npx -y -p typescript@5.4.5 tsc -p plugin/tsconfig.json --pretty false
+
+      # tsc 的 outDir 是插件目录本身：提交的 main.js 与编译产物不一致时此处失败
+      - name: 检查 main.js 与 main.ts 同步
+        run: git diff --exit-code --ignore-cr-at-eol -- plugin/main.js

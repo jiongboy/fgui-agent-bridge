@@ -1,0 +1,18 @@
+{
+  "project": "ui/Example.fairy",
+  "engine": "Unity",
+  "verify": {
+    "script": "scripts/check_ui.py",
+    "platform": "darwin",
+    "target": "StandaloneOSX",
+    "requires": ["scripts/compare.py"]
+  },
+  "design": {
+    "script": "scripts/import_design.py"
+  },
+  "bindings": {
+    "file": "game/Assets/Scripts/Home.cs",
+    "package": "Inventory",
+    "page": "HomeScreen"
+  }
+}
