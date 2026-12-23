@@ -37,6 +37,8 @@ Bridge 提供组件创建、界面布局、资源管理、动效编辑和发布�
 
 ## 快速开始
 
+**Windows 用户**请从 [PowerShell 安装与验证指南](docs/windows.md) 开始，配合 [Windows MCP 配置模板](.mcp.windows.example.json) 使用。
+
 ### 环境要求
 
 - Python **3.10+** 和 [uv](https://docs.astral.sh/uv/)。
@@ -233,7 +235,7 @@ uv run python scripts/sync_to_project.py \
 
 ## 兼容性与范围
 
-- 主要开发和实测环境为 **FairyGUI Editor 6.1.4 / macOS**。Windows 和其他 Editor 版本尚未完整实测，欢迎反馈兼容问题。
+- 主要开发和实测环境为 **FairyGUI Editor 6.1.4 / macOS**。Windows 和 Linux CI 覆盖离线测试、stdio 通信与模拟宿主。Windows 桌面版 Editor 尚未完成实机验收。
 - 工具操作需要 Editor 运行并打开工程，不提供无界面的 FairyGUI 编辑服务。
 - 动效覆盖原生 Transition / MovieClip；Spine、DragonBones、Loader3D 和 SWF 不在支持范围。
 - 分组、复制、层级调整目前限于根组件下未锁定、未分组普通对象；完整组复制和组成员编辑尚未支持。

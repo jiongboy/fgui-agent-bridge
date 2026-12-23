@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -31,7 +32,10 @@ class TestSyncAndUpdate(unittest.TestCase):
             entry_unchanged = sync_mod.CopyEntry(src, dest)
             self.assertEqual(sync_mod.classify(entry_unchanged), "UNCHANGED")
 
+            # Reproduce a same-size write within a single filesystem clock tick.
+            stamp = dest.stat()
             dest.write_text("world", encoding="utf-8")
+            os.utime(dest, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
             entry_update = sync_mod.CopyEntry(src, dest)
             self.assertEqual(sync_mod.classify(entry_update), "UPDATE")
 

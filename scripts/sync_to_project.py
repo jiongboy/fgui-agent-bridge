@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import filecmp
 import platform
 import shutil
 import subprocess
@@ -239,9 +238,11 @@ def build_entries(source_root: Path, destination_root: Path) -> list[CopyEntry]:
 def classify(entry: CopyEntry) -> str:
     if not entry.destination.exists():
         return "CREATE"
-    if entry.destination.is_file() and filecmp.cmp(
-        entry.source, entry.destination, shallow=False
-    ):
+    # filecmp caches by path, size and mtime even with shallow=False.
+    # Same-size edits within one filesystem clock tick must still be installed.
+    if (entry.destination.is_file()
+            and entry.source.stat().st_size == entry.destination.stat().st_size
+            and entry.source.read_bytes() == entry.destination.read_bytes()):
         return "UNCHANGED"
     return "UPDATE"
 

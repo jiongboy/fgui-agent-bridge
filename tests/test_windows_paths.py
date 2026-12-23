@@ -50,9 +50,19 @@ class ProjectPathTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_stdio_index_by_native_and_portable_paths(self):
-        server = StdioServerParameters(
-            command=sys.executable, args=["-m", "fairygui_agent.mcp_server", "--project", str(self.project)]
-        )
+        config = json.loads((ROOT / ".mcp.windows.example.json").read_text(encoding="utf-8"))["mcpServers"][
+            "fgui"
+        ]
+        args = config["args"]
+        args[args.index("--project") + 1] = str(self.project)
+        if sys.platform == "win32":
+            # Exercise the installed uv console launcher shown in the Windows guide.
+            command = Path(sys.executable).with_name(Path(config["command"]).name)
+            self.assertTrue(command.is_file(), command)
+        else:
+            command = Path(sys.executable)
+            args = ["-m", "fairygui_agent.mcp_server", *args]
+        server = StdioServerParameters(command=str(command), args=args, env=config["env"])
         async with stdio_client(server) as streams, ClientSession(*streams) as client:
             hello = await client.initialize()
             self.assertEqual(hello.serverInfo.version, __version__)

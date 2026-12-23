@@ -45,6 +45,27 @@ Based on [Wilson520403’s FairyGUI Agent Bridge](https://github.com/Wilson52040
 
 This repository contains both the Python MCP/CLI server and the FairyGUI Editor plugin. The plugin is installed into each FairyGUI project, while the Python server runs from this repository.
 
+### Windows (PowerShell)
+
+Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and FairyGUI Editor. Replace the example paths below, then run the commands in a new PowerShell window.
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$Project = 'D:\Game UI\Example.fairy'
+$env:FAIRYGUI_EDITOR_PATH = 'C:\Tools\FairyGUI Editor\FairyGUI-Editor.exe'
+git clone https://github.com/jiongboy/fgui-agent-bridge.git
+Set-Location fgui-agent-bridge
+uv sync --frozen --python 3.12
+uv run --frozen python scripts/sync_to_project.py --project "$Project"
+# Review the destination before installing.
+uv run --frozen python scripts/sync_to_project.py --project "$Project" --apply
+# Save your work and reopen the project in FairyGUI Editor.
+uv run --frozen fgui-agent --project "$Project" ping
+uv run --frozen fgui-agent --project "$Project" project
+```
+
+Merge the [Windows stdio template](.mcp.windows.example.json) into your client configuration. Replace all three absolute paths and reconnect. Use forward slashes in JSON or escape each backslash. Keep FairyGUI package paths slash-separated. See the [Windows guide in Chinese](docs/windows.md) for troubleshooting.
+
 ### Let an AI Install It for You
 
 Give the following prompt to any coding assistant that can run local terminal commands:
@@ -233,7 +254,7 @@ When opening an Issue, please include your Bridge version, FairyGUI Editor versi
 
 ## Compatibility and Scope
 
-- Primarily developed and tested on **FairyGUI Editor 6.1.4 / macOS**. Windows and other Editor versions have not yet been exhaustively tested; compatibility reports are welcome.
+- Primarily developed and tested on **FairyGUI Editor 6.1.4 / macOS**. Windows and Linux CI cover offline workflows, stdio and a mocked host. Live Windows Editor validation is still pending.
 - Requires a running FairyGUI Editor with an open project; no headless FairyGUI editing mode is provided.
 - Animation support covers native Transitions and MovieClips; Spine, DragonBones, Loader3D, and SWF are out of scope.
 - Grouping, duplication, and depth adjustment currently apply only to unlocked, ungrouped objects directly under the root component; full group duplication and in-group member editing are not yet supported.

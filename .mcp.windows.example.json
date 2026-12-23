@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "fgui": {
+      "command": "D:/Tools/fgui-agent-bridge/.venv/Scripts/fgui-agent-mcp.exe",
+      "args": [
+        "--project",
+        "D:/Game UI/界面/Example.fairy",
+        "--editor",
+        "C:/Tools/FairyGUI Editor/FairyGUI-Editor.exe"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}
