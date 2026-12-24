@@ -64,6 +64,8 @@ uv run --frozen fgui-agent --project "$Project" ping
 uv run --frozen fgui-agent --project "$Project" project
 ```
 
+On Windows, open the project manually and keep it running. The CLI and MCP server wait for the editor without launching additional windows on a stale heartbeat or slow response.
+
 Merge the [Windows stdio template](.mcp.windows.example.json) into your client configuration. Replace all three absolute paths and reconnect. Use forward slashes in JSON or escape each backslash. Keep FairyGUI package paths slash-separated. See the [Windows guide in Chinese](docs/windows.md) for troubleshooting.
 
 ### Let an AI Install It for You

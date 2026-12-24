@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -13,7 +14,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from fairygui_agent import __version__, workflows
-from fairygui_agent.bridge_client import BridgeClient
+from fairygui_agent.bridge_client import BridgeClient, BridgeError
 from fairygui_agent.editor_launcher import EditorLauncher
 from fairygui_agent.guarded_writes import repair
 from fairygui_agent.project_locator import ProjectLocator
@@ -125,6 +126,57 @@ class ProjectPathTests(unittest.IsolatedAsyncioTestCase):
             json.loads((plugin / "package.json").read_text(encoding="utf-8"))["version"], __version__
         )
         self.assertEqual((plugin / "main.js").read_bytes(), (ROOT / "plugin/main.js").read_bytes())
+
+    def test_windows_missing_heartbeat_never_launches_editor(self):
+        client = BridgeClient(ProjectLocator(str(self.root)))
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch.object(client.launcher, "wake") as wake,
+            patch.object(time, "monotonic", side_effect=[0, 3, 3, 9]),
+            self.assertRaises(BridgeError),
+        ):
+            client.ensure_ready()
+        wake.assert_not_called()
+
+    def test_windows_stale_heartbeat_recovers_without_launch(self):
+        client = BridgeClient(ProjectLocator(str(self.root)))
+        fresh = {"timestamp": "2099-01-01T00:00:00Z"}
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch.object(client.launcher, "wake") as wake,
+            patch.object(client, "read_status", side_effect=[{"timestamp": "2000-01-01T00:00:00Z"}, fresh]),
+            patch.object(client, "_validate_status") as validate,
+        ):
+            self.assertIs(client.ensure_ready(), fresh)
+        validate.assert_called_once_with(fresh)
+        wake.assert_not_called()
+
+    def test_windows_slow_request_does_not_launch_or_retry(self):
+        client = BridgeClient(ProjectLocator(str(self.root)), timeout=2, timeout_grace=0)
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch.object(client.launcher, "wake") as wake,
+            patch.object(client, "ensure_ready", return_value={}),
+            patch.object(os, "replace", wraps=os.replace) as enqueue,
+            patch.object(time, "monotonic", side_effect=[0, 0, 1.1, 1.1, 3, 3, 3]),
+            patch.object(time, "sleep"),
+            self.assertRaises(TimeoutError),
+        ):
+            client.call_raw("ping")
+        wake.assert_not_called()
+        enqueue.assert_called_once()
+
+    def test_mac_keeps_automatic_wake(self):
+        client = BridgeClient(ProjectLocator(str(self.root)))
+        with (
+            patch.object(sys, "platform", "darwin"),
+            patch.object(client.launcher, "wake") as wake,
+            patch.object(time, "monotonic", side_effect=[0, 3, 3, 9]),
+            self.assertRaises(BridgeError),
+        ):
+            client.ensure_ready()
+        self.assertEqual(wake.call_count, 2)
+        wake.assert_called_with(self.project, open_project=True)
 
     def test_windows_wake_passes_executable_and_project_as_separate_arguments(self):
         exe = self.workspace / "Editor Tools" / "FairyGUI-Editor.exe"

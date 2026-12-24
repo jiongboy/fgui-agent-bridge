@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import uuid
 from datetime import datetime
@@ -290,6 +291,12 @@ class BridgeClient:
         if missing:
             raise BridgeError(f"FairyGUI Agent Bridge 缺少能力：{', '.join(missing)}")
 
+    def _auto_wake(self, project_file: Path, *, open_project: bool = False) -> None:
+        # Windows 的 Popen/startfile 可能另开窗口。心跳过期或响应慢均不能证明编辑器已退出。
+        if sys.platform == "win32":
+            return
+        self.launcher.wake(project_file, open_project=open_project)
+
     def ensure_ready(self) -> dict[str, Any]:
         context = self.project_context()
         status = self.read_status()
@@ -297,7 +304,7 @@ class BridgeClient:
             self._validate_status(status)
             return status
 
-        self.launcher.wake(context.project_file)
+        self._auto_wake(context.project_file)
         activate_deadline = time.monotonic() + 2.0
         while time.monotonic() < activate_deadline:
             status = self.read_status()
@@ -306,7 +313,7 @@ class BridgeClient:
                 return status
             time.sleep(0.1)
 
-        self.launcher.wake(context.project_file, open_project=True)
+        self._auto_wake(context.project_file, open_project=True)
         deadline = time.monotonic() + 5.0
         while time.monotonic() < deadline:
             status = self.read_status()
@@ -416,7 +423,7 @@ class BridgeClient:
             if response is not None:
                 return response
             if not woke_again and time.monotonic() >= wake_again_at:
-                self.launcher.wake(context.project_file)
+                self._auto_wake(context.project_file)
                 woke_again = True
             time.sleep(0.05)
 

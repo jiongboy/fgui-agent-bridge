@@ -52,6 +52,8 @@ uv run --frozen fgui-agent --project "$Project" project
 uv run --frozen fgui-agent --project "$Project" packages
 ```
 
+请手动打开目标工程并保持运行。Windows 下即使配置了 `--editor`，CLI 和 MCP 也不会在心跳过期、心跳缺失或请求响应慢时启动编辑器。若编辑器在后台暂停，请切回已打开的工程，确认心跳恢复。写操作超时后，先检查操作结果，避免重复执行。
+
 `status` 仅读取本地心跳。请确认 `ping` 收到编辑器回复，`project` 返回正确的工程路径，`packages` 返回实际的包列表。检查版本是否一致。Windows 上可通过 `--editor` 或 `FAIRYGUI_EDITOR_PATH` 指定 exe。若系统已关联 `.fairy`，也可直接手动打开工程。
 
 ## 4. 连接 MCP 客户端

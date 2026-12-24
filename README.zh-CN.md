@@ -37,6 +37,8 @@ Bridge 提供组件创建、界面布局、资源管理、动效编辑和发布�
 
 ## 快速开始
 
+Windows 下请手动打开目标工程并保持运行。心跳过期或请求响应较慢时，CLI 和 MCP 只等待编辑器恢复，不会自动启动新窗口。
+
 **Windows 用户**请从 [PowerShell 安装与验证指南](docs/windows.md) 开始，配合 [Windows MCP 配置模板](.mcp.windows.example.json) 使用。
 
 ### 环境要求
